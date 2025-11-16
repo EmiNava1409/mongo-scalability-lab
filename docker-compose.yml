@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mongoo1:
+    image: mongo:latest
+    container_name: mongoo1
+    ports:
+      - "28017:27017"
+    networks:
+      - mongo-cluster
+
+  mongoo2:
+    image: mongo:latest
+    container_name: mongoo2
+    ports:
+      - "28018:27017"
+    networks:
+      - mongo-cluster
+
+  mongoo3:
+    image: mongo:latest
+    container_name: mongoo3
+    ports:
+      - "28019:27017"
+    networks:
+      - mongo-cluster
+
+  webapp:
+    build: ./app
+    container_name: webapp
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongoo1
+      - mongoo2
+      - mongoo3
+    networks:
+      - mongo-cluster
+
+  load-balancer:
+    image: nginx:latest
+    container_name: nginx_lb
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - webapp
+    networks:
+      - mongo-cluster
+
+networks:
+  mongo-cluster:
+    driver: bridge
